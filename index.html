@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EYE VISUALS | Producción Audiovisual Premium</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        'apple': '2.5rem',
+                        'apple-sm': '1.5rem',
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fbfbfd',  
+                            100: '#f5f5f7', 
+                            200: '#e8e8ed', 
+                            800: '#1d1d1f', 
+                            900: '#000000',
+                            blue: '#2596be',
+                            blue_hover: '#1a7a9c'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* <!-- Chosen Palette: Apple Minimalism with #2596be Blue Accent -->
+        <!-- Application Structure Plan: La SPA está estructurada como un reporte de capacidades interactivas. Se inicia con una propuesta de valor cinematográfica, seguida de un "Caso de Éxito" real (Gastro Club) para tangibilizar el servicio. Posteriormente, se utiliza una sección de análisis de datos (Impacto) para educar al cliente sobre el ROI del video, terminando con una galería filtrable de servicios. Este flujo está diseñado para transformar el interés visual en una decisión de negocio basada en datos. -->
+        <!-- Visualization & Content Choices: 
+            1. Video Principal: Elemento <video> nativo para máxima fidelidad. 
+            2. Impacto: Gráfico de barras (Engagement) y Doughnut (Retención) mediante Chart.js. 
+            3. Portfolio: Grid adaptativo con filtros de categoría mediante JavaScript.
+            4. Iconografía: Uso de caracteres Unicode para mantener la política de NO SVG.
+        -->
+        <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+        */
+
+        body {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            letter-spacing: -0.015em;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .apple-card {
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.03);
+            transition: all 0.6s cubic-bezier(0.15, 0, 0.15, 1);
+            border: 1px solid rgba(255,255,255,0.8);
+            overflow: hidden;
+        }
+
+        .apple-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.08);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        .video-wrapper {
+            border-radius: 2.2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        .portfolio-item {
+            transition: all 0.5s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .filter-btn {
+            border-radius: 100px;
+            padding: 0.7rem 1.8rem;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .active-filter {
+            background-color: #2596be !important;
+            color: white !important;
+            box-shadow: 0 10px 20px rgba(37, 150, 190, 0.3);
+        }
+
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(37, 150, 190, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 150, 190, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 150, 190, 0); }
+        }
+
+        .cta-pulse {
+            animation: pulse-blue 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans">
+
+    <!-- Navegación Estilo Apple -->
+    <nav class="fixed w-[94%] max-w-7xl left-1/2 -translate-x-1/2 top-6 z-50 glass rounded-full px-8 py-4 flex justify-between items-center shadow-2xl">
+        <div class="flex items-center gap-3">
+            <div class="w-4 h-4 bg-brand-blue rounded-full"></div>
+            <a href="#" class="font-bold text-2xl tracking-tighter">EYE<span class="text-brand-blue uppercase">Visuals</span></a>
+        </div>
+        
+        <div class="hidden md:flex items-center space-x-10 text-[13px] font-bold uppercase tracking-widest text-brand-800/60">
+            <a href="#proyectos" class="hover:text-brand-blue transition-colors">Proyectos</a>
+            <a href="#impacto" class="hover:text-brand-blue transition-colors">Impacto</a>
+            <a href="#servicios" class="hover:text-brand-blue transition-colors">Servicios</a>
+            <a href="#contacto" class="bg-brand-blue text-white px-8 py-3 rounded-full hover:bg-brand-blue_hover transition-all shadow-lg active:scale-95 text-xs">Agendar Consulta</a>
+        </div>
+
+        <button id="menu-toggle" class="md:hidden text-brand-800 text-2xl">⠿</button>
+    </nav>
+
+    <!-- Header / Hero -->
+    <header class="relative pt-48 pb-16 px-6 text-center">
+        <div class="max-w-5xl mx-auto">
+            <div class="mb-8 inline-flex items-center gap-3 bg-white border border-brand-200 px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.3em] shadow-sm">
+                <span class="text-brand-blue">●</span> Producción Audiovisual de Alta Gama
+            </div>
+            
+            <h1 class="text-6xl md:text-9xl font-black tracking-tighter mb-10 leading-[0.9] text-brand-900">
+                Tu marca en <br> <span class="text-brand-blue italic font-serif">movimiento</span>.
+            </h1>
+            
+            <p class="max-w-2xl text-xl md:text-2xl text-brand-800/40 mx-auto mb-16 leading-tight font-medium">
+                No hacemos videos. Creamos activos digitales que capturan la atención, generan confianza y multiplican tus ventas.
+            </p>
+        </div>
+    </header>
+
+    <!-- Featured Video Section: Gastro Club -->
+    <section id="proyectos" class="pb-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="apple-card p-4 md:p-8 bg-white border border-brand-100">
+                <div class="text-center mb-10">
+                    <span class="text-brand-blue font-black text-xs uppercase tracking-[0.4em]">Featured Project</span>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tighter mt-4">Gastro Club: Sushi Experience</h2>
+                </div>
+
+                <div class="video-wrapper relative">
+                    <video 
+                        class="w-full h-full aspect-video object-cover" 
+                        controls 
+                        playsinline
+                        aria-label="Video de Gastro Club Sushi">
+                        <source src="gastro club sushi video resum.mp4" type="video/mp4">
+                        Su navegador no soporta el formato de video.
+                    </video>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start px-4">
+                    <div class="lg:col-span-2 space-y-6">
+                        <h4 class="text-2xl font-black text-brand-900">El desafío: Capturar la esencia de un evento B2C</h4>
+                        <p class="text-brand-800/60 leading-relaxed text-lg">
+                            Para **Gastro Club**, nuestro objetivo fue transformar un taller de sushi en una pieza aspiracional. Utilizamos una edición rítmica y un tratamiento de color premium para que el espectador sienta la frescura del producto y la exclusividad de la experiencia. Este tipo de contenido es ideal para generar *brand awareness* en redes sociales y captar nuevos socios.
+                        </p>
+                    </div>
+                    <div class="bg-brand-50 rounded-[2rem] p-8 space-y-6">
+                        <div class="flex items-center justify-between border-b border-brand-200 pb-4">
+                            <span class="text-xs font-bold text-brand-800/40 uppercase">Engagement</span>
+                            <span class="text-xl font-black text-brand-blue">Muy Alto</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-brand-200 pb-4">
+                            <span class="text-xs font-bold text-brand-800/40 uppercase">Formato</span>
+                            <span class="text-xl font-black text-brand-blue">Hybrid 4K</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-brand-800/40 uppercase">Distribución</span>
+                            <span class="text-xl font-black text-brand-blue">IG / Web</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analysis & Impact (Data Visualization) -->
+    <section id="impacto" class="py-32 px-6 bg-brand-100/50 border-y border-brand-200 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="max-w-3xl mb-24">
+                <h2 class="text-5xl md:text-7xl font-black mb-8 tracking-tighter">Por qué el video <br> es tu mejor <span class="text-brand-blue">inversión</span>.</h2>
+                <p class="text-xl text-brand-800/50 leading-relaxed font-medium">
+                    En EYE VISUALS basamos nuestra producción en datos. El contenido audiovisual no es un gasto, es el motor más potente para tu conversión digital según las métricas actuales del mercado.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="apple-card p-12 md:p-16 border border-white">
+                    <div class="flex justify-between items-start mb-12">
+                        <div>
+                            <h3 class="text-3xl font-black mb-2 tracking-tight">Engagement</h3>
+                            <p class="text-brand-800/40 text-sm">Interacción comparativa por formato en RRSS.</p>
+                        </div>
+                        <div class="w-12 h-12 bg-brand-blue/10 rounded-2xl flex items-center justify-center text-brand-blue font-bold">📈</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="engagementChart"></canvas>
+                    </div>
+                    <p class="mt-8 text-sm text-brand-800/40 font-medium">
+                        * El contenido en video genera un 80% más de interacción que las imágenes estáticas.
+                    </p>
+                </div>
+
+                <div class="apple-card p-12 md:p-16 border border-white">
+                    <div class="flex justify-between items-start mb-12">
+                        <div>
+                            <h3 class="text-3xl font-black mb-2 tracking-tight">Retención</h3>
+                            <p class="text-brand-800/40 text-sm">Capacidad de recordar el mensaje de marca.</p>
+                        </div>
+                        <div class="w-12 h-12 bg-brand-blue/10 rounded-2xl flex items-center justify-center text-brand-blue font-bold">🧠</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="retentionChart"></canvas>
+                    </div>
+                    <p class="mt-8 text-sm text-brand-800/40 font-medium">
+                        * Los clientes retienen el 95% del mensaje en video frente al 10% en texto.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!-- Decorative subtle pattern (No SVG) -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-blue/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+    </section>
+
+    <!-- Services Gallery -->
+    <section id="servicios" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-10">
+                <div class="max-w-xl">
+                    <h2 class="text-5xl md:text-7xl font-black mb-6 tracking-tighter">Nuestra Visión.</h2>
+                    <p class="text-brand-800/50 font-medium text-lg leading-snug">
+                        Filtra nuestros servicios para encontrar la solución que encaje con tu estrategia actual.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3" id="filters">
+                    <button class="filter-btn bg-brand-900 text-white active-filter shadow-xl" data-filter="all">TODOS</button>
+                    <button class="filter-btn bg-brand-200 text-brand-800 hover:bg-brand-blue hover:text-white" data-filter="rrss">REDES SOCIALES</button>
+                    <button class="filter-btn bg-brand-200 text-brand-800 hover:bg-brand-blue hover:text-white" data-filter="corp">CORPORATIVO</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10" id="portfolio-grid">
+                
+                <!-- Social Media -->
+                <div class="portfolio-item group relative aspect-[3/4] apple-card cursor-pointer" data-category="rrss">
+                    <div class="absolute inset-0 bg-slate-200 flex flex-col items-center justify-center p-12 text-center">
+                        <span class="text-6xl mb-6">📱</span>
+                        <h4 class="text-2xl font-black text-brand-900 mb-2 uppercase tracking-tighter">Dynamic RRSS</h4>
+                        <p class="text-brand-800/40 text-sm font-bold">Reels • TikTok • Shorts</p>
+                    </div>
+                    <div class="absolute inset-0 bg-brand-blue/90 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-10 translate-y-4 group-hover:translate-y-0">
+                        <h4 class="text-white text-3xl font-black leading-none mb-4">Contenido que detiene el scroll.</h4>
+                        <p class="text-white/80 text-sm font-medium">Editamos con el ritmo de la plataforma para maximizar el tiempo de visualización.</p>
+                    </div>
+                </div>
+
+                <!-- Corporate -->
+                <div class="portfolio-item group relative aspect-[3/4] apple-card cursor-pointer" data-category="corp">
+                    <div class="absolute inset-0 bg-brand-200 flex flex-col items-center justify-center p-12 text-center border-4 border-white">
+                        <span class="text-6xl mb-6">🏢</span>
+                        <h4 class="text-2xl font-black text-brand-900 mb-2 uppercase tracking-tighter">Corporate Identity</h4>
+                        <p class="text-brand-800/40 text-sm font-bold">Branding • Eventos • Valores</p>
+                    </div>
+                    <div class="absolute inset-0 bg-brand-900/95 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-10">
+                        <h4 class="text-white text-3xl font-black leading-none mb-4">Tu empresa en el cine.</h4>
+                        <p class="text-white/80 text-sm font-medium">Damos a tu marca una autoridad visual indiscutible mediante estética cinematográfica.</p>
+                    </div>
+                </div>
+
+                <!-- Ads -->
+                <div class="portfolio-item group relative aspect-[3/4] apple-card cursor-pointer" data-category="rrss">
+                    <div class="absolute inset-0 bg-slate-100 flex flex-col items-center justify-center p-12 text-center">
+                        <span class="text-6xl mb-6">🚀</span>
+                        <h4 class="text-2xl font-black text-brand-900 mb-2 uppercase tracking-tighter">Performance Ads</h4>
+                        <p class="text-brand-800/40 text-sm font-bold">Conversión • UGC • VSL</p>
+                    </div>
+                    <div class="absolute inset-0 bg-brand-blue/90 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-10">
+                        <h4 class="text-white text-3xl font-black leading-none mb-4">Diseñado para vender.</h4>
+                        <p class="text-white/80 text-sm font-medium">Ganchos visuales potentes en los primeros 3 segundos para garantizar el ROI.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / CTA -->
+    <section id="contacto" class="py-32 px-6">
+        <div class="max-w-5xl mx-auto apple-card bg-brand-blue p-12 md:p-24 text-center text-white relative shadow-2xl overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-96 h-96 bg-white/10 rounded-full blur-[100px]"></div>
+            
+            <h2 class="text-5xl md:text-8xl font-black mb-10 tracking-tighter relative z-10 leading-[0.8]">
+                Hablemos de <br> tu visión.
+            </h2>
+            <p class="text-xl mb-14 opacity-90 max-w-xl mx-auto font-semibold relative z-10 leading-relaxed">
+                ¿Tienes un proyecto? Agendemos una videollamada para definir tu estrategia audiovisual y llevar tu marca al siguiente nivel.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-6 relative z-10">
+                <button onclick="window.location.href='mailto:hola@eyevisuals.com'" class="bg-white text-brand-blue px-14 py-6 rounded-full font-black text-xl hover:scale-105 hover:shadow-2xl transition-all active:scale-95 cta-pulse">
+                    Iniciar Proyecto
+                </button>
+                <button class="bg-transparent border-2 border-white text-white px-14 py-6 rounded-full font-black text-xl hover:bg-white/10 transition-all">
+                    Ver Tarifas
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-24 px-6 text-center border-t border-brand-200">
+        <div class="mb-10 font-black text-3xl tracking-tighter uppercase">
+            EYE<span class="text-brand-blue">Visuals</span>
+        </div>
+        <div class="flex justify-center space-x-12 mb-12 font-bold text-xs tracking-widest text-brand-800/40 uppercase">
+            <a href="#" class="hover:text-brand-blue transition-colors">Instagram</a>
+            <a href="#" class="hover:text-brand-blue transition-colors">Vimeo</a>
+            <a href="#" class="hover:text-brand-blue transition-colors">LinkedIn</a>
+        </div>
+        <div class="text-[9px] font-black uppercase tracking-[0.5em] text-brand-800/20">
+            &copy; 2024 EYE VISUALS MEDIA GROUP. CALIDAD SIN CONCESIONES.
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Menu Mobile ---
+            const menuToggle = document.getElementById('menu-toggle');
+            menuToggle.addEventListener('click', () => {
+                alert('Navegación Móvil: Aquí se desplegaría el menú de pantalla completa al estilo iOS.');
+            });
+
+            // --- 2. Portfolio Logic ---
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const projects = document.querySelectorAll('.portfolio-item');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-brand-900', 'text-white', 'active-filter', 'shadow-xl');
+                        b.classList.add('bg-brand-200', 'text-brand-800');
+                    });
+                    
+                    btn.classList.add('bg-brand-900', 'text-white', 'active-filter', 'shadow-xl');
+                    btn.classList.remove('bg-brand-200', 'text-brand-800');
+
+                    const filter = btn.getAttribute('data-filter');
+                    
+                    projects.forEach(project => {
+                        if (filter === 'all' || project.getAttribute('data-category') === filter) {
+                            project.style.display = 'block';
+                            setTimeout(() => {
+                                project.style.opacity = '1';
+                                project.style.transform = 'scale(1)';
+                            }, 10);
+                        } else {
+                            project.style.opacity = '0';
+                            project.style.transform = 'scale(0.95)';
+                            setTimeout(() => {
+                                project.style.display = 'none';
+                            }, 500);
+                        }
+                    });
+                });
+            });
+
+            // --- 3. Data Visualization (Chart.js) ---
+            const chartStyles = {
+                font: { family: '-apple-system, system-ui, sans-serif', size: 11, weight: '700' },
+                color: '#8e8e93'
+            };
+
+            // Chart 1: Engagement (Bar)
+            const ctxEng = document.getElementById('engagementChart').getContext('2d');
+            new Chart(ctxEng, {
+                type: 'bar',
+                data: {
+                    labels: ['Imagen', 'Carrusel', 'Video 4K'],
+                    datasets: [{
+                        data: [15, 32, 91],
+                        backgroundColor: ['#e8e8ed', '#d1d1d6', '#2596be'],
+                        borderRadius: 20,
+                        borderSkipped: false,
+                        barThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false }, ticks: { display: false } },
+                        x: { grid: { display: false }, ticks: chartStyles }
+                    }
+                }
+            });
+
+            // Chart 2: Retention (Doughnut)
+            const ctxRet = document.getElementById('retentionChart').getContext('2d');
+            new Chart(ctxRet, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mensaje Recordado', 'Olvido'],
+                    datasets: [{
+                        data: [95, 5],
+                        backgroundColor: ['#2596be', '#f5f5f7'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '82%',
+                    plugins: { 
+                        legend: { position: 'bottom', labels: { font: chartStyles.font, color: chartStyles.color } } 
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw(chart) {
+                        const { width, height, ctx } = chart;
+                        ctx.restore();
+                        ctx.font = "900 2.5rem -apple-system";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#2596be";
+                        const text = "95%";
+                        const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                        const textY = height / 2 - 10;
+                        ctx.fillText(text, textX, textY);
+                        ctx.save();
+                    }
+                }]
+            });
+        });
+    </script>
+</body>
+</html>
